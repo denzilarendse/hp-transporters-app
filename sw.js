@@ -1,9 +1,9 @@
-const CACHE_NAME = 'hp-transporters-v1';
+const CACHE_NAME = 'hp-transporters-v2';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg'
+  './app-icon-512.jpg'
 ];
 
 self.addEventListener('install', (event) => {

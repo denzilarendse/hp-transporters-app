@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
-  <title id="title">HP Transporters</title>
-  <rect width="512" height="512" rx="96" fill="#0f172a"/>
-  <rect x="34" y="34" width="444" height="444" rx="74" fill="none" stroke="#f59e0b" stroke-width="18"/>
-  <text x="256" y="273" fill="#f8fafc" font-family="Arial, Helvetica, sans-serif" font-size="168" font-weight="700" text-anchor="middle">HP</text>
-  <text x="256" y="352" fill="#f59e0b" font-family="Arial, Helvetica, sans-serif" font-size="34" letter-spacing="3" text-anchor="middle">TRANSPORTERS</text>
-</svg>
