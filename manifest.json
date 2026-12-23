@@ -1,0 +1,19 @@
+{
+  "name": "HP Transporters Operations",
+  "short_name": "HP Transporters",
+  "description": "HP Transporters Dispatch, Bookings, Lift Clubs & NO-GO Recovery App",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
