@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>HP Transporters Operations</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+      --ok: #22c55e;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 4rem;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 2px solid var(--accent);
+      padding: 0.9rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; }
+    .brand-badge {
+      background: var(--bg);
+      color: var(--accent);
+      border: 2px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.2rem 0.45rem;
+      font-size: 0.9rem;
+    }
+    .mode-pill {
+      font-size: 0.72rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+    nav {
+      display: flex;
+      overflow-x: auto;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 0.5rem;
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 0.75rem 0.9rem;
+      font-weight: 600;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+    }
+    nav button.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    main { max-width: 1000px; margin: 0 auto; padding: 1rem; }
+    .tab { display: none; }
+    .tab.active { display: block; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem;
+      margin-bottom: 0.9rem;
+    }
+    .kpi-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 1.5rem; font-weight: 800; margin-top: 0.2rem; }
+    .kpi-val.danger { color: var(--danger); }
+    .kpi-val.ok { color: var(--ok); }
+    .kpi-val.accent { color: var(--accent); }
+    h2 { font-size: 1.05rem; margin-bottom: 0.7rem; }
+    .row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+      margin-top: 0.25rem;
+    }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 0.6rem; }
+    .btn {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 0.55rem 0.9rem;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--accent-dark); }
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem;
+      margin-bottom: 0.6rem;
+    }
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: var(--surface-2);
+    }
+    .badge.ok { background: rgba(34,197,94,0.2); color: var(--ok); }
+    .badge.danger { background: rgba(239,68,68,0.2); color: var(--danger); }
+    .badge.warn { background: rgba(245,158,11,0.2); color: var(--accent); }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .toast {
+      position: fixed;
+      bottom: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      padding: 0.65rem 1rem;
+      border-radius: 10px;
+      display: none;
+      z-index: 50;
+      font-size: 0.85rem;
+    }
+    .toast.show { display: block; }
+    @media print {
+      header, nav, .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card, .item { border-color: #999; background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-badge">HP</span>
+      <span>HP Transporters</span>
+    </div>
+    <div class="row">
+      <span class="mode-pill" id="modePill">LOCAL MODE</span>
+      <button class="btn btn-ghost no-print" onclick="toggleTheme()">Theme</button>
+    </div>
+  </header>
+
+  <nav class="no-print">
+    <button class="active" onclick="showTab('dash', this)">Dashboard</button>
+    <button onclick="showTab('bookings', this)">Bookings</button>
+    <button onclick="showTab('drivers', this)">Drivers & NO-GO</button>
+    <button onclick="showTab('contacts', this)">Contacts</button>
+    <button onclick="showTab('settings', this)">Backup & Tests</button>
+  </nav>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section id="tab-dash" class="tab active">
+      <div class="grid">
+        <div class="card"><div class="kpi-label">Active Bookings</div><div class="kpi-val accent" id="kpiActive">0</div></div>
+        <div class="card"><div class="kpi-label">Pending / Flagged</div><div class="kpi-val" id="kpiPending">0</div></div>
+        <div class="card"><div class="kpi-label">Available Drivers</div><div class="kpi-val ok" id="kpiDrivers">0</div></div>
+        <div class="card"><div class="kpi-label">NO-GO Alerts</div><div class="kpi-val danger" id="kpiNoGo">0</div></div>
+        <div class="card"><div class="kpi-label">Collected (R)</div><div class="kpi-val ok" id="kpiPaid">R0</div></div>
+        <div class="card"><div class="kpi-label">Outstanding (R)</div><div class="kpi-val" id="kpiDue">R0</div></div>
+      </div>
+
+      <div class="card">
+        <h2>Quick Dispatch Actions</h2>
+        <div class="row">
+          <button class="btn" onclick="showTabByName('bookings')">+ Add Booking</button>
+          <button class="btn btn-ghost" onclick="showTabByName('drivers')">Manage NO-GO Drivers</button>
+          <button class="btn btn-ghost" onclick="window.print()">Print Manifest</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Recent Audit Log</h2>
+        <div id="auditList"></div>
+      </div>
+    </section>
+
+    <!-- BOOKINGS -->
+    <section id="tab-bookings" class="tab">
+      <div class="card no-print">
+        <h2>Add / Edit Booking</h2>
+        <input type="hidden" id="bId" />
+        <div class="grid">
+          <div><label>Reference / Rider</label><input id="bRef" placeholder="e.g. HP-101 / J. Smith" /></div>
+          <div><label>Pickup → Drop-off</label><input id="bRoute" placeholder="Grassy Park → CBD" /></div>
+          <div><label>Time / Days</label><input id="bTime" placeholder="06:30 Mon–Fri" /></div>
+          <div><label>Fare (R)</label><input id="bFare" type="number" min="0" placeholder="450" /></div>
+          <div>
+            <label>Assigned Driver</label>
+            <select id="bDriver"></select>
+          </div>
+          <div>
+            <label>Status</label>
+            <select id="bStatus">
+              <option>Active</option>
+              <option>Pending</option>
+              <option>Flagged</option>
+              <option>Completed</option>
+              <option>Cancelled</option>
+            </select>
+          </div>
+          <div>
+            <label>Payment Status</label>
+            <select id="bPay">
+              <option>Unpaid</option>
+              <option>Paid</option>
+              <option>Partial</option>
+              <option>EFT Proof</option>
+            </select>
+          </div>
+        </div>
+        <div class="row" style="margin-top:0.75rem;">
+          <button class="btn" onclick="saveBooking()">Save Booking</button>
+          <button class="btn btn-ghost" onclick="resetBookingForm()">Clear</button>
+        </div>
+        <p class="muted" id="bError" style="color:var(--danger);margin-top:0.4rem;"></p>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:0.6rem;">
+          <h2 style="margin:0;">Bookings & Lift Clubs</h2>
+          <input id="bSearch" placeholder="Search rider or route..." style="max-width:220px;" oninput="renderBookings()" />
+        </div>
+        <div id="bookingList"></div>
+      </div>
+    </section>
+
+    <!-- DRIVERS & NO-GO -->
+    <section id="tab-drivers" class="tab">
+      <div class="card no-print">
+        <h2>Add Driver</h2>
+        <div class="grid">
+          <div><label>Driver Name</label><input id="dName" placeholder="e.g. D. Arendse" /></div>
+          <div><label>WhatsApp Number</label><input id="dPhone" placeholder="27821234567" /></div>
+          <div><label>Vehicle / Reg</label><input id="dVehicle" placeholder="Quantum CA 123-456" /></div>
+          <div>
+            <label>Status</label>
+            <select id="dStatus">
+              <option>Active</option>
+              <option>Standby</option>
+              <option>NO-GO</option>
+              <option>Suspended</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn" style="margin-top:0.7rem;" onclick="addDriver()">Add Driver</button>
+      </div>
+
+      <div class="card">
+        <h2>Drivers & NO-GO Recovery</h2>
+        <div id="driverList"></div>
+      </div>
+
+      <div class="card">
+        <h2>NO-GO Areas</h2>
+        <div class="row no-print" style="margin-bottom:0.6rem;">
+          <input id="areaInput" placeholder="Add area name (e.g. Sector 4)" style="flex:1;" />
+          <button class="btn btn-danger" onclick="addNoGoArea()">Add Zone</button>
+        </div>
+        <div id="areaList"></div>
+      </div>
+    </section>
+
+    <!-- CONTACTS -->
+    <section id="tab-contacts" class="tab">
+      <div class="card no-print">
+        <h2>Add Dispatch / Backup Contact</h2>
+        <div class="grid">
+          <div><label>Role</label><input id="cRole" placeholder="Primary Dispatch / Safety Backup" /></div>
+          <div><label>Name</label><input id="cName" placeholder="Name" /></div>
+          <div><label>WhatsApp (digits only)</label><input id="cPhone" placeholder="27821234567" /></div>
+        </div>
+        <button class="btn" style="margin-top:0.7rem;" onclick="addContact()">Save Contact</button>
+      </div>
+      <div class="card">
+        <h2>Contacts Directory</h2>
+        <div id="contactList"></div>
+      </div>
+    </section>
+
+    <!-- BACKUP & TESTS -->
+    <section id="tab-settings" class="tab">
+      <div class="card">
+        <h2>Backup & Restore (JSON)</h2>
+        <p class="muted" style="margin-bottom:0.6rem;">Data is saved locally in your browser. Export weekly backups to stay safe.</p>
+        <div class="row">
+          <button class="btn" onclick="exportBackup()">Export JSON Backup</button>
+          <label class="btn btn-ghost" style="margin:0;cursor:pointer;">
+            Import JSON Backup
+            <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+          </label>
+          <button class="btn btn-danger" onclick="resetAll()">Reset All Data</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>In-Browser Self-Tests</h2>
+        <button class="btn btn-ghost" onclick="runTests()">Run Diagnostics</button>
+        <pre id="testOutput" class="muted" style="margin-top:0.6rem;white-space:pre-wrap;"></pre>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CONFIG = {
+      APP_ENV: 'local',
+      API_BASE_URL: 'YOUR_BACKEND_API_URL',
+      SUPABASE_URL: 'YOUR_SUPABASE_URL',
+      SUPABASE_ANON_KEY: 'YOUR_SUPABASE_ANON_KEY',
+      DISPATCH_WHATSAPP: 'YOUR_DISPATCH_WHATSAPP_NUMBER'
+    };
+
+    const STORE_KEY = 'hp_transporters_ops_v1';
+    const defaultState = {
+      bookings: [],
+      drivers: [],
+      contacts: [],
+      noGoAreas: [],
+      audit: []
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        return {
+          bookings: Array.isArray(parsed.bookings) ? parsed.bookings : [],
+          drivers: Array.isArray(parsed.drivers) ? parsed.drivers : [],
+          contacts: Array.isArray(parsed.contacts) ? parsed.contacts : [],
+          noGoAreas: Array.isArray(parsed.noGoAreas) ? parsed.noGoAreas : [],
+          audit: Array.isArray(parsed.audit) ? parsed.audit : []
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function logAudit(msg) {
+      state.audit.unshift({ time: new Date().toLocaleString(), msg });
+      if (state.audit.length > 40) state.audit.pop();
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('light');
+    }
+
+    function showTab(name, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    function showTabByName(name) {
+      const idx = ['dash', 'bookings', 'drivers', 'contacts', 'settings'].indexOf(name);
+      const btn = document.querySelectorAll('nav button')[idx];
+      showTab(name, btn);
+    }
+
+    function renderAll() {
+      // KPIs
+      const active = state.bookings.filter(b => b.status === 'Active').length;
+      const pending = state.bookings.filter(b => b.status === 'Pending' || b.status === 'Flagged').length;
+      const availDrivers = state.drivers.filter(d => d.status === 'Active' || d.status === 'Standby').length;
+      const nogoDrivers = state.drivers.filter(d => d.status === 'NO-GO' || d.status === 'Suspended').length;
+      const paid = state.bookings.filter(b => b.pay === 'Paid').reduce((s, b) => s + Number(b.fare || 0), 0);
+      const due = state.bookings.filter(b => b.pay !== 'Paid' && b.status !== 'Cancelled').reduce((s, b) => s + Number(b.fare || 0), 0);
+
+      document.getElementById('kpiActive').textContent = active;
+      document.getElementById('kpiPending').textContent = pending;
+      document.getElementById('kpiDrivers').textContent = availDrivers;
+      document.getElementById('kpiNoGo').textContent = nogoDrivers + state.noGoAreas.length;
+      document.getElementById('kpiPaid').textContent = 'R' + paid;
+      document.getElementById('kpiDue').textContent = 'R' + due;
+
+      // Audit
+      document.getElementById('auditList').innerHTML = state.audit.length
+        ? state.audit.slice(0, 12).map(a => `<div class="item"><span class="muted">${a.time}</span> — ${esc(a.msg)}</div>`).join('')
+        : '<p class="muted">No activity logged yet.</p>';
+
+      // Driver select
+      const sel = document.getElementById('bDriver');
+      const cur = sel.value;
+      sel.innerHTML = '<option value="">Unassigned</option>' + state.drivers.map(d => {
+        const flag = (d.status === 'NO-GO' || d.status === 'Suspended') ? ' [BLOCKED]' : '';
+        return `<option value="${esc(d.name)}">${esc(d.name)} (${d.status})${flag}</option>`;
+      }).join('');
+      sel.value = cur;
+
+      renderBookings();
+      renderDrivers();
+      renderContacts();
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function resetBookingForm() {
+      ['bId','bRef','bRoute','bTime','bFare'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('bDriver').value = '';
+      document.getElementById('bStatus').value = 'Active';
+      document.getElementById('bPay').value = 'Unpaid';
+      document.getElementById('bError').textContent = '';
+    }
+
+    function saveBooking() {
+      const id = document.getElementById('bId').value || ('b_' + Date.now());
+      const ref = document.getElementById('bRef').value.trim();
+      const route = document.getElementById('bRoute').value.trim();
+      const time = document.getElementById('bTime').value.trim();
+      const fare = Number(document.getElementById('bFare').value || 0);
+      const driver = document.getElementById('bDriver').value;
+      const status = document.getElementById('bStatus').value;
+      const pay = document.getElementById('bPay').value;
+      const err = document.getElementById('bError');
+
+      if (!ref || !route) { err.textContent = 'Reference and Route are required.'; return; }
+      const dObj = state.drivers.find(d => d.name === driver);
+      if (dObj && (dObj.status === 'NO-GO' || dObj.status === 'Suspended')) {
+        err.textContent = 'Blocked: cannot assign a NO-GO or Suspended driver.';
+        return;
+      }
+
+      const idx = state.bookings.findIndex(b => b.id === id);
+      const entry = { id, ref, route, time, fare, driver, status, pay };
+      if (idx >= 0) {
+        state.bookings[idx] = entry;
+        logAudit(`Updated booking ${ref}`);
+      } else {
+        state.bookings.unshift(entry);
+        logAudit(`Added booking ${ref} (${route})`);
+      }
+      resetBookingForm();
+      saveState();
+      toast('Booking saved');
+    }
+
+    function editBooking(id) {
+      const b = state.bookings.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById('bId').value = b.id;
+      document.getElementById('bRef').value = b.ref;
+      document.getElementById('bRoute').value = b.route;
+      document.getElementById('bTime').value = b.time;
+      document.getElementById('bFare').value = b.fare;
+      document.getElementById('bDriver').value = b.driver;
+      document.getElementById('bStatus').value = b.status;
+      document.getElementById('bPay').value = b.pay;
+      showTabByName('bookings');
+    }
+
+    function deleteBooking(id) {
+      const b = state.bookings.find(x => x.id === id);
+      if (!b) return;
+      state.bookings = state.bookings.filter(x => x.id !== id);
+      logAudit(`Deleted booking ${b.ref}`);
+      saveState();
+      toast('Booking deleted');
+    }
+
+    function renderBookings() {
+      const q = (document.getElementById('bSearch').value || '').toLowerCase();
+      const list = state.bookings.filter(b =>
+        b.ref.toLowerCase().includes(q) || b.route.toLowerCase().includes(q) || (b.driver || '').toLowerCase().includes(q)
+      );
+      document.getElementById('bookingList').innerHTML = list.length ? list.map(b => {
+        const areaWarn = state.noGoAreas.some(a => b.route.toLowerCase().includes(a.toLowerCase()));
+        const waNum = (CONFIG.DISPATCH_WHATSAPP || '').replace(/\D/g, '');
+        const waMsg = encodeURIComponent(`HP Transporters Dispatch\nRef: ${b.ref}\nRoute: ${b.route}\nTime: ${b.time}\nDriver: ${b.driver || 'Unassigned'}\nStatus: ${b.status}`);
+        return `<div class="item">
+          <div class="item-top">
+            <strong>${esc(b.ref)}</strong>
+            <div class="row">
+              ${areaWarn ? '<span class="badge danger">NO-GO ZONE</span>' : ''}
+              <span class="badge ${b.status === 'Active' ? 'ok' : b.status === 'Flagged' ? 'danger' : 'warn'}">${esc(b.status)}</span>
+              <span class="badge">${esc(b.pay)} • R${Number(b.fare || 0)}</span>
+            </div>
+          </div>
+          <div class="muted" style="margin:0.25rem 0;">${esc(b.route)} • ${esc(b.time || 'No time')} • Driver: ${esc(b.driver || 'Unassigned')}</div>
+          <div class="row no-print" style="margin-top:0.45rem;">
+            <button class="btn btn-ghost" onclick="editBooking('${b.id}')">Edit</button>
+            ${waNum ? `<a class="btn btn-ghost" style="text-decoration:none;" href="https://wa.me/${waNum}?text=${waMsg}" target="_blank">WhatsApp</a>` : ''}
+            <button class="btn btn-danger" onclick="deleteBooking('${b.id}')">Delete</button>
+          </div>
+        </div>`;
+      }).join('') : '<p class="muted">No bookings found.</p>';
+    }
+
+    function addDriver() {
+      const name = document.getElementById('dName').value.trim();
+      const phone = document.getElementById('dPhone').value.replace(/\D/g, '');
+      const vehicle = document.getElementById('dVehicle').value.trim();
+      const status = document.getElementById('dStatus').value;
+      if (!name) return toast('Enter driver name');
+      state.drivers.push({ id: 'd_' + Date.now(), name, phone, vehicle, status });
+      logAudit(`Added driver ${name} (${status})`);
+      document.getElementById('dName').value = '';
+      document.getElementById('dPhone').value = '';
+      document.getElementById('dVehicle').value = '';
+      saveState();
+      toast('Driver added');
+    }
+
+    function setDriverStatus(id, status) {
+      const d = state.drivers.find(x => x.id === id);
+      if (!d) return;
+      d.status = status;
+      logAudit(`Driver ${d.name} set to ${status}`);
+      if (status === 'NO-GO' || status === 'Suspended') {
+        const affected = state.bookings.filter(b => b.driver === d.name && b.status === 'Active');
+        affected.forEach(b => b.status = 'Flagged');
+        if (affected.length) logAudit(`Flagged ${affected.length} active route(s) for ${d.name}`);
+      }
+      saveState();
+    }
+
+    function renderDrivers() {
+      document.getElementById('driverList').innerHTML = state.drivers.length ? state.drivers.map(d => {
+        const cls = d.status === 'Active' ? 'ok' : (d.status === 'NO-GO' || d.status === 'Suspended') ? 'danger' : 'warn';
+        return `<div class="item">
+          <div class="item-top">
+            <div><strong>${esc(d.name)}</strong> <span class="muted">${esc(d.vehicle)}</span></div>
+            <span class="badge ${cls}">${esc(d.status)}</span>
+          </div>
+          <div class="row no-print" style="margin-top:0.5rem;">
+            <select style="max-width:150px;margin:0;" onchange="setDriverStatus('${d.id}', this.value)">
+              ${['Active','Standby','NO-GO','Suspended'].map(s => `<option ${d.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+            ${d.phone ? `<a class="btn btn-ghost" style="text-decoration:none;" href="https://wa.me/${d.phone}" target="_blank">WhatsApp</a>` : ''}
+          </div>
+        </div>`;
+      }).join('') : '<p class="muted">No drivers added yet.</p>';
+
+      document.getElementById('areaList').innerHTML = state.noGoAreas.length
+        ? state.noGoAreas.map((a, i) => `<span class="badge danger" style="margin:0.2rem;display:inline-flex;gap:0.4rem;align-items:center;">${esc(a)} <button style="background:none;border:none;color:inherit;cursor:pointer;" onclick="removeArea(${i})">×</button></span>`).join('')
+        : '<p class="muted">No NO-GO zones configured.</p>';
+    }
+
+    function addNoGoArea() {
+      const val = document.getElementById('areaInput').value.trim();
+      if (!val) return;
+      state.noGoAreas.push(val);
+      logAudit(`Added NO-GO area: ${val}`);
+      document.getElementById('areaInput').value = '';
+      saveState();
+    }
+
+    function removeArea(i) {
+      const a = state.noGoAreas.splice(i, 1)[0];
+      logAudit(`Removed NO-GO area: ${a}`);
+      saveState();
+    }
+
+    function addContact() {
+      const role = document.getElementById('cRole').value.trim();
+      const name = document.getElementById('cName').value.trim();
+      const phone = document.getElementById('cPhone').value.replace(/\D/g, '');
+      if (!name || !phone) return toast('Name and WhatsApp number required');
+      state.contacts.push({ id: 'c_' + Date.now(), role: role || 'Dispatch', name, phone });
+      logAudit(`Added contact ${name}`);
+      document.getElementById('cRole').value = '';
+      document.getElementById('cName').value = '';
+      document.getElementById('cPhone').value = '';
+      saveState();
+    }
+
+    function renderContacts() {
+      document.getElementById('contactList').innerHTML = state.contacts.length ? state.contacts.map(c => `
+        <div class="item">
+          <div class="item-top">
+            <div><strong>${esc(c.name)}</strong> <span class="badge">${esc(c.role)}</span></div>
+            <div class="row">
+              <a class="btn btn-ghost" style="text-decoration:none;" href="https://wa.me/${c.phone}" target="_blank">WhatsApp</a>
+              <a class="btn btn-ghost" style="text-decoration:none;" href="tel:+${c.phone}">Call</a>
+            </div>
+          </div>
+        </div>
+      `).join('') : '<p class="muted">No contacts added yet.</p>';
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `hp-transporters-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      toast('Backup exported');
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data.bookings) || !Array.isArray(data.drivers)) throw new Error('Invalid schema');
+          state = {
+            bookings: data.bookings,
+            drivers: data.drivers,
+            contacts: Array.isArray(data.contacts) ? data.contacts : [],
+            noGoAreas: Array.isArray(data.noGoAreas) ? data.noGoAreas : [],
+            audit: Array.isArray(data.audit) ? data.audit : []
+          };
+          logAudit('Restored data from JSON backup');
+          saveState();
+          toast('Backup restored');
+        } catch (err) {
+          toast('Invalid backup file');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAll() {
+      if (!confirm('Clear all local data? Export a backup first if needed.')) return;
+      state = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      toast('Data reset');
+    }
+
+    function runTests() {
+      const checks = [
+        ['localStorage available', (() => { try { localStorage.setItem('_t','1'); localStorage.removeItem('_t'); return true; } catch { return false; } })()],
+        ['State arrays valid', Array.isArray(state.bookings) && Array.isArray(state.drivers)],
+        ['Manifest linked', !!document.querySelector('link[rel="manifest"]')],
+        ['Service Worker API present', 'serviceWorker' in navigator],
+        ['CONFIG object loaded', typeof CONFIG === 'object' && !!CONFIG.APP_ENV]
+      ];
+      document.getElementById('testOutput').textContent = checks.map(([n, ok]) => `${ok ? 'PASS' : 'FAIL'} — ${n}`).join('\n');
+    }
+
+    renderAll();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
