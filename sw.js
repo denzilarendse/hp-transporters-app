@@ -1,9 +1,10 @@
-const CACHE_NAME = 'hp-transporters-v2';
+const CACHE_NAME = 'hp-transporters-v3';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './app-icon-512.jpg'
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -16,7 +17,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith('hp-transporters-') && k !== CACHE_NAME).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
